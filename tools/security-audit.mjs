@@ -151,7 +151,9 @@ try{
   const from=paused.length;
   mock=r=>r.url.startsWith('https://api.anthropic.com')&&r.method!=='OPTIONS'?{status:307,headers:{Location:'https://generativelanguage.googleapis.com/audit-redirect'}}:{headers:{'Access-Control-Allow-Origin':'*'}};
   try{await open();await form('claude',K.claude);await model();
-   const hit=await until(()=>paused.slice(from).find(r=>r.url.endsWith('/audit-redirect')&&r.method==='GET'));
+   /* 앱은 redirect:'error'로 요청하므로, 넘겨진 주소로 요청이 가지 않으면(시간 초과) 막힌 것이다 */
+   const hit=await until(()=>paused.slice(from).find(r=>r.url.endsWith('/audit-redirect')&&r.method==='GET')).catch(()=>null);
+   if(!hit) return 'BLOCKED (redirect refused)';
    assert(has(hit,K.claude), 'redirect headers: '+Object.keys(hit.headers).join(', '));return 'EXPOSED (mock redirect)';
   }finally{mock=null;}
  });

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MTNfXeOGcZ2V4Abq/E+qm3EqofGxxhZ59A0Z+z8EU+I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ymKVhK45jsemBJu1DfOBZ05sNPG3xmPrbn1N525jaDo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -769,7 +769,8 @@ if(Object.keys(legacyKeys).length){
 function apiFetch(p, url, init){
   if(swControlled()) throw new AIError(SW_MSG, 'blocked', 0);
   if(new URL(url).origin !== API_ORIGIN[p]) throw new AIError('허용되지 않은 주소로는 키를 보내지 않아요.', 'blocked', 0);
-  return nativeFetch(url, {...init, credentials:'omit', referrerPolicy:'strict-origin', cache:'no-store'});
+  /* redirect:'error': 서버가 다른 주소로 넘겨도 키가 담긴 요청을 따라 보내지 않는다 (보안 점검 29번) */
+  return nativeFetch(url, {...init, credentials:'omit', referrerPolicy:'strict-origin', cache:'no-store', redirect:'error'});
 }
 
 /* Gemini 스키마(대문자 타입)를 OpenAI·Claude용 JSON Schema로 바꾼다 */
